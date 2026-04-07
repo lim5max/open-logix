@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Open Logix — OpenClaw for Telegram</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Inter', -apple-system, sans-serif;
+    background: #fff;
+    color: #000;
+    overflow-x: hidden;
+  }
+
+  .slide {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 60px 80px;
+    border-bottom: 1px solid #eee;
+    position: relative;
+  }
+
+  @media (max-width: 768px) {
+    .slide { padding: 40px 24px; }
+  }
+
+  .slide-number {
+    position: absolute;
+    top: 32px;
+    right: 40px;
+    font-size: 14px;
+    font-weight: 700;
+    color: #bbb;
+    letter-spacing: 0.05em;
+  }
+
+  h1 {
+    font-size: clamp(48px, 7vw, 96px);
+    font-weight: 900;
+    line-height: 1.05;
+    letter-spacing: -0.03em;
+    max-width: 900px;
+  }
+
+  h2 {
+    font-size: clamp(36px, 5vw, 64px);
+    font-weight: 900;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    max-width: 850px;
+  }
+
+  h3 {
+    font-size: clamp(24px, 3vw, 36px);
+    font-weight: 900;
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+  }
+
+  p, li {
+    font-size: clamp(18px, 2vw, 24px);
+    line-height: 1.5;
+    max-width: 720px;
+    font-weight: 400;
+  }
+
+  .subtitle {
+    margin-top: 24px;
+    font-size: clamp(20px, 2.5vw, 28px);
+    color: #444;
+    font-weight: 400;
+  }
+
+  .tag {
+    display: inline-block;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: #888;
+    margin-bottom: 20px;
+  }
+
+  .bold { font-weight: 700; }
+  .mt { margin-top: 40px; }
+  .mt-sm { margin-top: 20px; }
+
+  .persona-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 40px;
+    margin-top: 48px;
+    max-width: 1100px;
+  }
+
+  .persona h3 { margin-bottom: 12px; }
+  .persona p { font-size: 18px; color: #333; }
+
+  .skill-table {
+    margin-top: 40px;
+    width: 100%;
+    max-width: 1000px;
+    border-collapse: collapse;
+  }
+
+  .skill-table th {
+    text-align: left;
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: #999;
+    padding: 12px 16px;
+    border-bottom: 2px solid #000;
+  }
+
+  .skill-table td {
+    padding: 16px;
+    font-size: 17px;
+    border-bottom: 1px solid #eee;
+    vertical-align: top;
+  }
+
+  .skill-table tr:hover { background: #fafafa; }
+
+  .skill-table .rank {
+    font-weight: 900;
+    font-size: 24px;
+    width: 40px;
+    color: #000;
+  }
+
+  .skill-table .name {
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  .skill-table .score {
+    font-weight: 900;
+    font-size: 20px;
+    text-align: right;
+    width: 60px;
+  }
+
+  .skill-table .desc {
+    color: #555;
+    font-size: 15px;
+    line-height: 1.4;
+  }
+
+  .categories {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 32px;
+    margin-top: 40px;
+    max-width: 1000px;
+  }
+
+  .cat-card {
+    border: 2px solid #000;
+    padding: 24px;
+  }
+
+  .cat-card h3 { font-size: 20px; margin-bottom: 8px; }
+  .cat-card .count { font-size: 48px; font-weight: 900; line-height: 1; margin-bottom: 8px; }
+  .cat-card p { font-size: 15px; color: #555; }
+
+  .formula-box {
+    background: #000;
+    color: #fff;
+    padding: 32px 40px;
+    font-size: clamp(18px, 2vw, 24px);
+    font-weight: 700;
+    font-family: 'SF Mono', 'Fira Code', monospace;
+    margin-top: 32px;
+    max-width: 800px;
+    letter-spacing: 0.02em;
+  }
+
+  .stats-row {
+    display: flex;
+    gap: 48px;
+    flex-wrap: wrap;
+    margin-top: 40px;
+  }
+
+  .stat .num {
+    font-size: clamp(48px, 6vw, 80px);
+    font-weight: 900;
+    line-height: 1;
+  }
+
+  .stat .label {
+    font-size: 16px;
+    color: #666;
+    margin-top: 4px;
+    font-weight: 700;
+  }
+
+  nav {
+    position: fixed;
+    bottom: 32px;
+    right: 32px;
+    display: flex;
+    gap: 8px;
+    z-index: 100;
+  }
+
+  nav button {
+    width: 48px;
+    height: 48px;
+    border: 2px solid #000;
+    background: #fff;
+    font-size: 20px;
+    font-weight: 900;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.15s;
+  }
+
+  nav button:hover { background: #000; color: #fff; }
+
+  .divider {
+    width: 64px;
+    height: 4px;
+    background: #000;
+    margin-top: 24px;
+    margin-bottom: 24px;
+  }
+
+  ul { list-style: none; padding: 0; }
+  ul li { padding: 6px 0; }
+  ul li::before { content: "\2014"; margin-right: 12px; font-weight: 700; }
+
+  /* Market slide chart */
+  .market-chart {
+    display: flex;
+    align-items: flex-end;
+    gap: 32px;
+    margin-top: 48px;
+    height: 260px;
+    max-width: 700px;
+  }
+
+  .bar-group {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    flex: 1;
+  }
+
+  .bar {
+    width: 100%;
+    max-width: 80px;
+    background: #000;
+    transition: height 0.6s ease;
+    min-height: 4px;
+  }
+
+  .bar-label {
+    margin-top: 12px;
+    font-size: 14px;
+    font-weight: 700;
+    color: #666;
+  }
+
+  .bar-value {
+    margin-bottom: 8px;
+    font-size: 18px;
+    font-weight: 900;
+  }
+
+  /* Catalog section */
+  .catalog-slide {
+    min-height: 100vh;
+    padding: 60px 80px;
+    border-bottom: 1px solid #eee;
+    position: relative;
+  }
+
+  @media (max-width: 768px) {
+    .catalog-slide { padding: 40px 24px; }
+  }
+
+  .filter-bar {
+    display: flex;
+    gap: 12px;
+    margin: 32px 0;
+    flex-wrap: wrap;
+  }
+
+  .filter-btn {
+    padding: 10px 24px;
+    border: 2px solid #000;
+    background: #fff;
+    font-family: 'Inter', sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .filter-btn.active,
+  .filter-btn:hover {
+    background: #000;
+    color: #fff;
+  }
+
+  .catalog-table {
+    width: 100%;
+    max-width: 1200px;
+    border-collapse: collapse;
+    margin-top: 16px;
+  }
+
+  .catalog-table th {
+    text-align: left;
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: #999;
+    padding: 12px 12px;
+    border-bottom: 2px solid #000;
+    position: sticky;
+    top: 0;
+    background: #fff;
+  }
+
+  .catalog-table td {
+    padding: 12px;
+    font-size: 15px;
+    border-bottom: 1px solid #eee;
+    vertical-align: top;
+  }
+
+  .catalog-table tr:hover { background: #fafafa; }
+  .catalog-table .cat-tag {
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: #888;
+  }
+
+  .catalog-table .c-name { font-weight: 700; }
+  .catalog-table .c-score { font-weight: 900; font-size: 17px; text-align: right; }
+  .catalog-table .c-where { font-size: 13px; color: #888; }
+
+  .highlight-row { background: #f5f5f5; }
+</style>
+</head>
+<body>
+
+<!-- SLIDE 1: Title -->
+<section class="slide" id="s1">
+  <span class="slide-number">01</span>
+  <span class="tag">Introducing</span>
+  <h1>Open Logix</h1>
+  <p class="subtitle">OpenClaw for Telegram — модульная операционная система персонального контекста</p>
+</section>
+
+<!-- SLIDE 2: Vision -->
+<section class="slide" id="s2">
+  <span class="slide-number">02</span>
+  <span class="tag">Vision</span>
+  <h2>От утилитарного бота к операционной системе</h2>
+  <div class="divider"></div>
+  <p class="mt-sm">Переход ChatLogix к архитектуре OpenClaw — это трансформация из чат-бота в модульную платформу, которую каждый наполняет под себя.</p>
+  <p class="mt-sm bold">Аналогия: iPhone в 2008.</p>
+  <p class="mt-sm">Мы создаём «пустой сосуд» (Клешню), который пользователь наполняет Скиллами под свои задачи. Мы перестаём навязывать функции — мы даём среду.</p>
+</section>
+
+<!-- SLIDE 3: Market -->
+<section class="slide" id="s3">
+  <span class="slide-number">03</span>
+  <span class="tag">Why Now</span>
+  <h2>Рынок движется к агентам</h2>
+  <div class="divider"></div>
+  <p class="mt-sm">Эра чат-ботов заканчивается. 40% enterprise-приложений будут использовать AI-агентов к 2027 году. Рынок агентов растёт с CAGR 46% и достигнет $53B к 2030.</p>
+
+  <div class="market-chart">
+    <div class="bar-group">
+      <div class="bar-value">$8B</div>
+      <div class="bar" style="height: 40px;"></div>
+      <div class="bar-label">2025</div>
+    </div>
+    <div class="bar-group">
+      <div class="bar-value">$11B</div>
+      <div class="bar" style="height: 56px;"></div>
+      <div class="bar-label">2026</div>
+    </div>
+    <div class="bar-group">
+      <div class="bar-value">$24B</div>
+      <div class="bar" style="height: 115px;"></div>
+      <div class="bar-label">2028</div>
+    </div>
+    <div class="bar-group">
+      <div class="bar-value">$53B</div>
+      <div class="bar" style="height: 220px;"></div>
+      <div class="bar-label">2030</div>
+    </div>
+  </div>
+
+  <p class="mt" style="font-size: 16px; color: #888;">Источники: MarketsandMarkets, Grand View Research, Gartner 2025</p>
+</section>
+
+<!-- SLIDE 4: Audience — Admins -->
+<section class="slide" id="s4">
+  <span class="slide-number">04</span>
+  <span class="tag">Целевая аудитория — Админы</span>
+  <h2>Community Management</h2>
+  <div class="persona-grid">
+    <div class="persona">
+      <h3>The Shield</h3>
+      <p>Защищает чат от спама, рейдов и токсичности. Нужны автоматические фильтры, которые работают пока он спит.</p>
+    </div>
+    <div class="persona">
+      <h3>The Analyst</h3>
+      <p>Хочет понимать пульс сообщества: кто активен, какие темы взлетают, что вызывает отток.</p>
+    </div>
+    <div class="persona">
+      <h3>The Growth Hacker</h3>
+      <p>Растит вовлечённость. Онбордит новичков, выделяет топ-контрибьюторов, собирает FAQ из хаоса.</p>
+    </div>
+  </div>
+</section>
+
+<!-- SLIDE 5: Audience — Users -->
+<section class="slide" id="s5">
+  <span class="slide-number">05</span>
+  <span class="tag">Целевая аудитория — Юзеры</span>
+  <h2>Personal Intelligence</h2>
+  <div class="persona-grid">
+    <div class="persona">
+      <h3>The Digest Reader</h3>
+      <p>Не хочет читать 500 сообщений. Получает Daily Summary и Audio Digest — только суть, ничего лишнего.</p>
+    </div>
+    <div class="persona">
+      <h3>The Social Player</h3>
+      <p>Живёт в чате. Карма, мини-игры, мемы, анонимные сообщения — вовлечён через геймификацию и фан.</p>
+    </div>
+    <div class="persona">
+      <h3>The Power User</h3>
+      <p>Ищет тренды, проверяет факты, ставит напоминания. Использует бота как личного ассистента в чатах.</p>
+    </div>
+  </div>
+</section>
+
+<!-- SLIDE 6: Marketplace — Admin Skills -->
+<section class="slide" id="s6">
+  <span class="slide-number">06</span>
+  <span class="tag">Skills Marketplace</span>
+  <h2>Скиллы для Админов</h2>
+  <p class="mt-sm">25 скиллов в 4 категориях</p>
+  <div class="categories">
+    <div class="cat-card">
+      <div class="count">9</div>
+      <h3>Moderation & Safety</h3>
+      <p>Profanity Filter, Link Guard, Anti-Raid Shield, Toxic Radar, Trust Score и др.</p>
+    </div>
+    <div class="cat-card">
+      <div class="count">8</div>
+      <h3>Growth & Engagement</h3>
+      <p>Top-10 Contributors, Smart Onboarding, Discussion Catalyst, Churn Predictor и др.</p>
+    </div>
+    <div class="cat-card">
+      <div class="count">3</div>
+      <h3>Analytics & Pulse</h3>
+      <p>Pulse Analytics, Sentiment Trend, Topic Heatmap</p>
+    </div>
+    <div class="cat-card">
+      <div class="count">5</div>
+      <h3>Knowledge & Archive</h3>
+      <p>Link Library, FAQ Draft, Meeting Minutes, Auto-KB Builder, Pinned Insights</p>
+    </div>
+  </div>
+</section>
+
+<!-- SLIDE 7: Marketplace — User Skills -->
+<section class="slide" id="s7">
+  <span class="slide-number">07</span>
+  <span class="tag">Skills Marketplace</span>
+  <h2>Скиллы для Юзеров</h2>
+  <p class="mt-sm">33 скилла в 5 категориях</p>
+  <div class="categories">
+    <div class="cat-card">
+      <div class="count">6</div>
+      <h3>Fun & Social</h3>
+      <p>Karma, Mini-Games, Meme Generator, Ship, Weekly Roles, Birthday Greetings</p>
+    </div>
+    <div class="cat-card">
+      <div class="count">8</div>
+      <h3>Utility & Tools</h3>
+      <p>Randomizer, Fact-Check, Reminders, Promise Tracker, Anonymous Message и др.</p>
+    </div>
+    <div class="cat-card">
+      <div class="count">4</div>
+      <h3>Focus & Filters</h3>
+      <p>Daily Summary, Audio Digest, Personal Blacklist, Mention Alert</p>
+    </div>
+    <div class="cat-card">
+      <div class="count">8</div>
+      <h3>Search & Research</h3>
+      <p>Semantic Search, Quick Q&A, Trend Scout, Deep Research Agent и др.</p>
+    </div>
+    <div class="cat-card">
+      <div class="count">7</div>
+      <h3>Networking & CRM</h3>
+      <p>Connection Reminder, Who-Knows-What, Deal Tracker, Expert Locator и др.</p>
+    </div>
+  </div>
+</section>
+
+<!-- SLIDE 8: Scoring -->
+<section class="slide" id="s8">
+  <span class="slide-number">08</span>
+  <span class="tag">Methodology</span>
+  <h2>Как мы отбирали Top-10</h2>
+  <div class="divider"></div>
+  <p>Каждый скилл оценивался по трём критериям по шкале 1–10:</p>
+  <div class="formula-box">
+    Score = Value &times; 0.5 + Token Efficiency &times; 0.3 + Frequency &times; 0.2
+  </div>
+  <div class="persona-grid mt">
+    <div class="persona">
+      <h3>Value (&times;0.5)</h3>
+      <p>Насколько скилл ценен для пользователя. Решает ли реальную боль.</p>
+    </div>
+    <div class="persona">
+      <h3>Token Efficiency (&times;0.3)</h3>
+      <p>Экономия токенов. Можно ли решить задачу без тяжёлой LLM-логики.</p>
+    </div>
+    <div class="persona">
+      <h3>Frequency (&times;0.2)</h3>
+      <p>Как часто скилл будет вызываться. Ежедневно или раз в месяц.</p>
+    </div>
+  </div>
+  <div class="stats-row mt">
+    <div class="stat">
+      <div class="num">58</div>
+      <div class="label">Всего скиллов</div>
+    </div>
+    <div class="stat">
+      <div class="num">25</div>
+      <div class="label">Admin</div>
+    </div>
+    <div class="stat">
+      <div class="num">33</div>
+      <div class="label">User</div>
+    </div>
+  </div>
+</section>
+
+<!-- SLIDE 9: Top-10 Admin -->
+<section class="slide" id="s9">
+  <span class="slide-number">09</span>
+  <span class="tag">Top-10</span>
+  <h2>Admin Skills</h2>
+  <table class="skill-table">
+    <thead>
+      <tr><th>#</th><th>Skill</th><th>Description</th><th>Score</th></tr>
+    </thead>
+    <tbody>
+      <tr><td class="rank">1</td><td class="name">Profanity Filter</td><td class="desc">Авто-удаление мата. Настраиваемый словарь, режимы: удаление / замена / предупреждение</td><td class="score">8.5</td></tr>
+      <tr><td class="rank">2</td><td class="name">Link & Sticker Guard</td><td class="desc">Фильтрация ссылок и стикеров. Вайтлист доменов, исключения по ролям, антифлуд</td><td class="score">8.3</td></tr>
+      <tr><td class="rank">3</td><td class="name">Pulse Analytics</td><td class="desc">Главный дашборд: сообщения, активные юзеры, пиковые часы, топ тем</td><td class="score">7.8</td></tr>
+      <tr><td class="rank">4</td><td class="name">Anti-Raid Shield</td><td class="desc">Авто-детект массового входа новых аккаунтов и временная блокировка вступлений</td><td class="score">7.3</td></tr>
+      <tr><td class="rank">5</td><td class="name">Smart Onboarding</td><td class="desc">Карточка приветствия для новичков: правила, важные темы, верификация</td><td class="score">7.0</td></tr>
+      <tr><td class="rank">6</td><td class="name">FAQ Draft</td><td class="desc">Авто-сборник ответов на самые частые вопросы из чата</td><td class="score">7.0</td></tr>
+      <tr><td class="rank">7</td><td class="name">Moderation Log</td><td class="desc">Лог всех действий: удаления, кики, предупреждения. Запрос за любой период</td><td class="score">6.9</td></tr>
+      <tr><td class="rank">8</td><td class="name">Top-10 Contributors</td><td class="desc">Еженедельный авто-рейтинг самых активных участников</td><td class="score">6.9</td></tr>
+      <tr><td class="rank">9</td><td class="name">Context Slowmode</td><td class="desc">Авто-включение задержки при перегреве чата</td><td class="score">6.6</td></tr>
+      <tr><td class="rank">10</td><td class="name">Viral Scout</td><td class="desc">Аналитика сообщений с максимальным охватом: что зашло, что нет, почему</td><td class="score">6.6</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- SLIDE 10: Top-10 User -->
+<section class="slide" id="s10">
+  <span class="slide-number">10</span>
+  <span class="tag">Top-10</span>
+  <h2>User Skills</h2>
+  <table class="skill-table">
+    <thead>
+      <tr><th>#</th><th>Skill</th><th>Description</th><th>Score</th></tr>
+    </thead>
+    <tbody>
+      <tr><td class="rank">1</td><td class="name">Karma / Reputation</td><td class="desc">+1/&minus;1 реплаем. Таблица лидеров. Привилегии по уровню кармы</td><td class="score">8.2</td></tr>
+      <tr><td class="rank">2</td><td class="name">Daily Summary</td><td class="desc">Ежедневный отчёт по всем чатам: ключевые темы, решения, упоминания тебя</td><td class="score">8.0</td></tr>
+      <tr><td class="rank">3</td><td class="name">Scheduled Reminders</td><td class="desc">Отложенные уведомления: уведомить группу о событии в определённое время</td><td class="score">7.4</td></tr>
+      <tr><td class="rank">4</td><td class="name">Anonymous Message</td><td class="desc">Публикация анонимного сообщения в чат через ЛС бота</td><td class="score">7.4</td></tr>
+      <tr><td class="rank">5</td><td class="name">Mention Alert</td><td class="desc">Уведомление в ЛС когда тебя тегнули, а ты не онлайн — с контекстом и ссылкой</td><td class="score">7.3</td></tr>
+      <tr><td class="rank">6</td><td class="name">Randomizer</td><td class="desc">Рандомный выбор варианта из списка или участника чата</td><td class="score">7.1</td></tr>
+      <tr><td class="rank">7</td><td class="name">Fact-Check Assistant</td><td class="desc">Проверка утверждений на достоверность с источниками и уровнем уверенности</td><td class="score">7.1</td></tr>
+      <tr><td class="rank">8</td><td class="name">Audio Digest</td><td class="desc">Аудио-версия ежедневного саммари для прослушивания на ходу</td><td class="score">7.1</td></tr>
+      <tr><td class="rank">9</td><td class="name">Trend Scout</td><td class="desc">Отслеживание новых терминов и тем в твоих чатах с алертами по ключевым словам</td><td class="score">6.9</td></tr>
+      <tr><td class="rank">10</td><td class="name">Mini-Games</td><td class="desc">Угадай слово, тривия, кто это сказал. Счётчик очков и лидерборд</td><td class="score">6.8</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- SLIDE 11: Full Catalog -->
+<section class="catalog-slide" id="s11">
+  <span class="slide-number">11</span>
+  <span class="tag">Full Catalog</span>
+  <h2>Все 58 скиллов</h2>
+
+  <div class="filter-bar">
+    <button class="filter-btn active" onclick="filterCatalog('all')">Все (58)</button>
+    <button class="filter-btn" onclick="filterCatalog('admin')">Admin (25)</button>
+    <button class="filter-btn" onclick="filterCatalog('user')">User (33)</button>
+  </div>
+
+  <table class="catalog-table" id="catalogTable">
+    <thead>
+      <tr><th>#</th><th>Skill</th><th>Category</th><th>Description</th><th>Where</th><th>Score</th></tr>
+    </thead>
+    <tbody>
+      <!-- ADMIN: Moderation & Safety -->
+      <tr data-type="admin"><td>1</td><td class="c-name">Profanity Filter</td><td class="cat-tag">Moderation</td><td>Авто-удаление мата. Настраиваемый словарь, режимы: удаление / замена / предупреждение в ЛС</td><td class="c-where">Chat</td><td class="c-score">8.5</td></tr>
+      <tr data-type="admin"><td>2</td><td class="c-name">Link & Sticker Guard</td><td class="cat-tag">Moderation</td><td>Фильтрация ссылок и стикеров. Вайтлист доменов, исключения по ролям</td><td class="c-where">Chat</td><td class="c-score">8.3</td></tr>
+      <tr data-type="admin"><td>3</td><td class="c-name">Context Slowmode</td><td class="cat-tag">Moderation</td><td>Авто-включение задержки при перегреве чата</td><td class="c-where">Chat</td><td class="c-score">6.6</td></tr>
+      <tr data-type="admin"><td>4</td><td class="c-name">Spam Pattern Scout</td><td class="cat-tag">Moderation</td><td>Глубокий анализ поведения для выявления скрытых бот-сетей и спам-ферм</td><td class="c-where">Chat</td><td class="c-score">6.4</td></tr>
+      <tr data-type="admin"><td>5</td><td class="c-name">Anti-Raid Shield</td><td class="cat-tag">Moderation</td><td>Авто-детект массового входа новых аккаунтов и временная блокировка</td><td class="c-where">Chat</td><td class="c-score">7.3</td></tr>
+      <tr data-type="admin"><td>6</td><td class="c-name">Toxic Radar</td><td class="cat-tag">Moderation</td><td>Мгновенное уведомление админа при всплеске негатива или агрессии</td><td class="c-where">DM</td><td class="c-score">6.5</td></tr>
+      <tr data-type="admin"><td>7</td><td class="c-name">Conflict Post-Mortem</td><td class="cat-tag">Moderation</td><td>Детальный разбор перепалки: причины, зачинщики, советы</td><td class="c-where">DM</td><td class="c-score">5.3</td></tr>
+      <tr data-type="admin"><td>8</td><td class="c-name">Trust Score</td><td class="cat-tag">Moderation</td><td>Динамический рейтинг надёжности участника на основе истории</td><td class="c-where">DM</td><td class="c-score">6.1</td></tr>
+      <tr data-type="admin"><td>9</td><td class="c-name">Moderation Log</td><td class="cat-tag">Moderation</td><td>Лог всех действий: удаления, кики, предупреждения</td><td class="c-where">DM</td><td class="c-score">6.9</td></tr>
+      <!-- ADMIN: Growth & Engagement -->
+      <tr data-type="admin"><td>10</td><td class="c-name">Top-10 Contributors</td><td class="cat-tag">Growth</td><td>Еженедельный авто-рейтинг самых активных участников</td><td class="c-where">Chat</td><td class="c-score">6.9</td></tr>
+      <tr data-type="admin"><td>11</td><td class="c-name">Discussion Catalyst</td><td class="cat-tag">Growth</td><td>Предложение актуальных тем для оживления чата в затишье</td><td class="c-where">Chat</td><td class="c-score">6.0</td></tr>
+      <tr data-type="admin"><td>12</td><td class="c-name">Weekly Industry Joke</td><td class="cat-tag">Growth</td><td>ИИ-генерация релевантной шутки на основе контекста обсуждений</td><td class="c-where">Chat</td><td class="c-score">5.1</td></tr>
+      <tr data-type="admin"><td>13</td><td class="c-name">Meme-of-the-Week</td><td class="cat-tag">Growth</td><td>Авто-подбор мема, попадающего в тренды группы</td><td class="c-where">Chat</td><td class="c-score">5.0</td></tr>
+      <tr data-type="admin"><td>14</td><td class="c-name">Smart Onboarding</td><td class="cat-tag">Growth</td><td>Карточка приветствия для новичков: правила, важные темы, верификация</td><td class="c-where">Chat</td><td class="c-score">7.0</td></tr>
+      <tr data-type="admin"><td>15</td><td class="c-name">Community Health Score</td><td class="cat-tag">Growth</td><td>Комплексный показатель живости и вовлечённости сообщества</td><td class="c-where">DM</td><td class="c-score">6.4</td></tr>
+      <tr data-type="admin"><td>16</td><td class="c-name">Viral Scout</td><td class="cat-tag">Growth</td><td>Аналитика сообщений с максимальным охватом и реакциями</td><td class="c-where">DM</td><td class="c-score">6.6</td></tr>
+      <tr data-type="admin"><td>17</td><td class="c-name">Churn Predictor</td><td class="cat-tag">Growth</td><td>Прогноз оттока: кто теряет интерес</td><td class="c-where">DM</td><td class="c-score">6.1</td></tr>
+      <!-- ADMIN: Analytics -->
+      <tr data-type="admin"><td>18</td><td class="c-name">Pulse Analytics</td><td class="cat-tag">Analytics</td><td>Главный дашборд: сообщения, активные юзеры, пиковые часы, топ тем</td><td class="c-where">DM</td><td class="c-score">7.8</td></tr>
+      <tr data-type="admin"><td>19</td><td class="c-name">Sentiment Trend</td><td class="cat-tag">Analytics</td><td>Графический отчёт о динамике настроения сообщества</td><td class="c-where">DM</td><td class="c-score">6.3</td></tr>
+      <tr data-type="admin"><td>20</td><td class="c-name">Topic Heatmap</td><td class="cat-tag">Analytics</td><td>Визуализация: какие темы взлетают, а какие потеряли интерес</td><td class="c-where">DM</td><td class="c-score">6.3</td></tr>
+      <!-- ADMIN: Knowledge -->
+      <tr data-type="admin"><td>21</td><td class="c-name">Link Library</td><td class="cat-tag">Knowledge</td><td>Авто-реестр всех ссылок из чата с разбивкой по темам</td><td class="c-where">DM</td><td class="c-score">6.5</td></tr>
+      <tr data-type="admin"><td>22</td><td class="c-name">FAQ Draft</td><td class="cat-tag">Knowledge</td><td>Авто-сборник ответов на самые частые вопросы</td><td class="c-where">DM</td><td class="c-score">7.0</td></tr>
+      <tr data-type="admin"><td>23</td><td class="c-name">Meeting Minutes</td><td class="cat-tag">Knowledge</td><td>Выжимка итогов после созвонов или текстовых штурмов</td><td class="c-where">DM</td><td class="c-score">6.0</td></tr>
+      <tr data-type="admin"><td>24</td><td class="c-name">Auto-KB Builder</td><td class="cat-tag">Knowledge</td><td>Извлечение контактов, советов, лайфхаков в базу знаний</td><td class="c-where">DM</td><td class="c-score">5.8</td></tr>
+      <tr data-type="admin"><td>25</td><td class="c-name">Pinned Insights</td><td class="cat-tag">Knowledge</td><td>Авто-определение сообщений, достойных закрепления</td><td class="c-where">DM</td><td class="c-score">6.3</td></tr>
+
+      <!-- USER: Fun & Social -->
+      <tr data-type="user"><td>26</td><td class="c-name">Karma / Reputation</td><td class="cat-tag">Fun & Social</td><td>+1/&minus;1 реплаем. Таблица лидеров. Привилегии по уровню кармы</td><td class="c-where">Chat</td><td class="c-score">8.2</td></tr>
+      <tr data-type="user"><td>27</td><td class="c-name">Mini-Games</td><td class="cat-tag">Fun & Social</td><td>Угадай слово, тривия, кто это сказал. Счётчик очков и лидерборд</td><td class="c-where">Chat</td><td class="c-score">6.8</td></tr>
+      <tr data-type="user"><td>28</td><td class="c-name">Meme Generator</td><td class="cat-tag">Fun & Social</td><td>Генерация мема по запросу прямо в чате</td><td class="c-where">Chat</td><td class="c-score">5.8</td></tr>
+      <tr data-type="user"><td>29</td><td class="c-name">Ship / Matchmaker</td><td class="cat-tag">Fun & Social</td><td>Шуточная пара из двух участников с процентом совместимости</td><td class="c-where">Chat</td><td class="c-score">5.4</td></tr>
+      <tr data-type="user"><td>30</td><td class="c-name">Weekly Roles & Titles</td><td class="cat-tag">Fun & Social</td><td>Еженедельные титулы участникам на основе активности</td><td class="c-where">Chat</td><td class="c-score">5.9</td></tr>
+      <tr data-type="user"><td>31</td><td class="c-name">Birthday Greetings</td><td class="cat-tag">Fun & Social</td><td>Персонализированные поздравления с отсылками на контекст чата</td><td class="c-where">Chat</td><td class="c-score">4.9</td></tr>
+      <!-- USER: Utility -->
+      <tr data-type="user"><td>32</td><td class="c-name">Randomizer</td><td class="cat-tag">Utility</td><td>Рандомный выбор варианта из списка или участника чата</td><td class="c-where">Chat</td><td class="c-score">7.1</td></tr>
+      <tr data-type="user"><td>33</td><td class="c-name">Fact-Check Assistant</td><td class="cat-tag">Utility</td><td>Проверка утверждений на достоверность с источниками</td><td class="c-where">Chat</td><td class="c-score">7.1</td></tr>
+      <tr data-type="user"><td>34</td><td class="c-name">TL;DR / Debate Summary</td><td class="cat-tag">Utility</td><td>Резюме спора: объективное изложение позиций каждой стороны</td><td class="c-where">Chat</td><td class="c-score">6.2</td></tr>
+      <tr data-type="user"><td>35</td><td class="c-name">Scheduled Reminders</td><td class="cat-tag">Utility</td><td>Отложенные уведомления в определённое время</td><td class="c-where">Chat</td><td class="c-score">7.4</td></tr>
+      <tr data-type="user"><td>36</td><td class="c-name">Discussion Timer</td><td class="cat-tag">Utility</td><td>Таймер на обсуждение с авто-подведением итогов</td><td class="c-where">Chat</td><td class="c-score">6.1</td></tr>
+      <tr data-type="user"><td>37</td><td class="c-name">Expense Split</td><td class="cat-tag">Utility</td><td>Расчёт доли каждого, трекинг оплаты, напоминания должникам</td><td class="c-where">Chat</td><td class="c-score">6.7</td></tr>
+      <tr data-type="user"><td>38</td><td class="c-name">Promise Tracker</td><td class="cat-tag">Utility</td><td>Бот запоминает обещания участников и напоминает в срок</td><td class="c-where">Chat</td><td class="c-score">6.5</td></tr>
+      <tr data-type="user"><td>39</td><td class="c-name">Anonymous Message</td><td class="cat-tag">Utility</td><td>Публикация анонимного сообщения в чат через ЛС бота</td><td class="c-where">Chat</td><td class="c-score">7.4</td></tr>
+      <!-- USER: Focus & Filters -->
+      <tr data-type="user"><td>40</td><td class="c-name">Daily Summary</td><td class="cat-tag">Focus</td><td>Ежедневный отчёт по всем чатам: ключевые темы, решения, упоминания</td><td class="c-where">DM</td><td class="c-score">8.0</td></tr>
+      <tr data-type="user"><td>41</td><td class="c-name">Audio Digest</td><td class="cat-tag">Focus</td><td>Аудио-версия ежедневного саммари для прослушивания на ходу</td><td class="c-where">DM</td><td class="c-score">7.1</td></tr>
+      <tr data-type="user"><td>42</td><td class="c-name">Personal Blacklist</td><td class="cat-tag">Focus</td><td>Исключить темы из своих саммари</td><td class="c-where">DM</td><td class="c-score">6.5</td></tr>
+      <tr data-type="user"><td>43</td><td class="c-name">Mention Alert</td><td class="cat-tag">Focus</td><td>Уведомление в ЛС когда тебя тегнули, а ты не онлайн</td><td class="c-where">DM</td><td class="c-score">7.3</td></tr>
+      <!-- USER: Search & Research -->
+      <tr data-type="user"><td>44</td><td class="c-name">Quick Q&A (History)</td><td class="cat-tag">Search</td><td>Вопрос боту о прошлых разговорах</td><td class="c-where">DM</td><td class="c-score">6.8</td></tr>
+      <tr data-type="user"><td>45</td><td class="c-name">Personal Semantic Search</td><td class="cat-tag">Search</td><td>Умный поиск по всем чатам по смыслу, а не по словам</td><td class="c-where">DM</td><td class="c-score">6.8</td></tr>
+      <tr data-type="user"><td>46</td><td class="c-name">Link Vault</td><td class="cat-tag">Search</td><td>Личное хранилище всех ссылок и файлов</td><td class="c-where">DM</td><td class="c-score">6.8</td></tr>
+      <tr data-type="user"><td>47</td><td class="c-name">Trend Scout</td><td class="cat-tag">Search</td><td>Отслеживание новых терминов и тем с алертами по ключевым словам</td><td class="c-where">DM</td><td class="c-score">6.9</td></tr>
+      <tr data-type="user"><td>48</td><td class="c-name">Cross-Chat Insight</td><td class="cat-tag">Search</td><td>Выявление противоречий в информации из разных чатов</td><td class="c-where">DM</td><td class="c-score">5.0</td></tr>
+      <tr data-type="user"><td>49</td><td class="c-name">Deep Research Agent</td><td class="cat-tag">Search</td><td>Полноценный аналитический доклад по теме за месяц</td><td class="c-where">DM</td><td class="c-score">5.0</td></tr>
+      <tr data-type="user"><td>50</td><td class="c-name">Competitor Mentions</td><td class="cat-tag">Search</td><td>Трекинг упоминаний конкурентов в профильных чатах</td><td class="c-where">DM</td><td class="c-score">6.3</td></tr>
+      <tr data-type="user"><td>51</td><td class="c-name">Multi-Chat Digest</td><td class="cat-tag">Search</td><td>Сравнение ключевых тем и настроений между чатами</td><td class="c-where">DM</td><td class="c-score">5.5</td></tr>
+      <!-- USER: Networking & CRM -->
+      <tr data-type="user"><td>52</td><td class="c-name">Connection Reminder</td><td class="cat-tag">Networking</td><td>Уведомление: вы месяц не общались с человеком</td><td class="c-where">DM</td><td class="c-score">6.6</td></tr>
+      <tr data-type="user"><td>53</td><td class="c-name">Intro Card Generator</td><td class="cat-tag">Networking</td><td>Краткое досье на человека перед встречей</td><td class="c-where">DM</td><td class="c-score">5.5</td></tr>
+      <tr data-type="user"><td>54</td><td class="c-name">Who-Knows-What</td><td class="cat-tag">Networking</td><td>Поиск эксперта среди контактов</td><td class="c-where">DM</td><td class="c-score">6.2</td></tr>
+      <tr data-type="user"><td>55</td><td class="c-name">Expert Locator</td><td class="cat-tag">Networking</td><td>Поиск компетенций в открытых чатах</td><td class="c-where">DM</td><td class="c-score">5.5</td></tr>
+      <tr data-type="user"><td>56</td><td class="c-name">Bio-Insight</td><td class="cat-tag">Networking</td><td>Краткое резюме человека на основе его сообщений</td><td class="c-where">DM</td><td class="c-score">4.8</td></tr>
+      <tr data-type="user"><td>57</td><td class="c-name">Deal Tracker</td><td class="cat-tag">Networking</td><td>Отслеживание договорённостей в деловых чатах</td><td class="c-where">DM</td><td class="c-score">6.5</td></tr>
+      <tr data-type="user"><td>58</td><td class="c-name">Activity Heatmap</td><td class="cat-tag">Networking</td><td>График личной информационной нагрузки по часам и чатам</td><td class="c-where">DM</td><td class="c-score">5.7</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- Navigation -->
+<nav>
+  <button onclick="prev()" aria-label="Previous slide">&uarr;</button>
+  <button onclick="next()" aria-label="Next slide">&darr;</button>
+</nav>
+
+<script>
+  const slides = document.querySelectorAll('.slide, .catalog-slide');
+  let current = 0;
+
+  function scrollTo(i) {
+    if (i >= 0 && i < slides.length) {
+      current = i;
+      slides[i].scrollIntoView({ behavior: 'smooth' });
+    }
+  }
+
+  function next() { scrollTo(current + 1); }
+  function prev() { scrollTo(current - 1); }
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowDown' || e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); next(); }
+    if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') { e.preventDefault(); prev(); }
+  });
+
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        current = Array.from(slides).indexOf(entry.target);
+      }
+    });
+  }, { threshold: 0.5 });
+
+  slides.forEach(s => observer.observe(s));
+
+  // Catalog filter
+  function filterCatalog(type) {
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    event.target.classList.add('active');
+
+    document.querySelectorAll('#catalogTable tbody tr').forEach(row => {
+      if (type === 'all') {
+        row.style.display = '';
+      } else {
+        row.style.display = row.dataset.type === type ? '' : 'none';
+      }
+    });
+  }
+</script>
+
+</body>
+</html>
